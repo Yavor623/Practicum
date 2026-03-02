@@ -1,0 +1,62 @@
+-- Zad 1;
+
+Delimiter /
+create procedure publishersInfo()
+begin
+
+declare mustHave int default 2;
+select p.name, p.country from publisher as p join book on p.id = book.publisher_id
+group by book.publisher_id haveing count(title)>mustHave;
+end
+/
+delimiter;
+
+
+-- Zad 2;
+
+delimiter /
+create procedure moneySpend(in personsName varchar(100))
+begin
+
+select sum(book.price) from book where id in 
+(select book_id from book_reader join reader on book_reader.reader_id = reader_id
+where concat(first_name, ' ', last_name) = personsName) 
+group by id;
+
+end
+/
+delimiter;
+
+
+-- Zad 3;
+delimiter /
+create procedure imflation(in sadPerson int)
+begin
+
+update book set price = price*1.1
+where id in (select book_id from book_reader join reader on book_reader.reader_id = reader_id
+where reader.id = sadPerson);
+
+end /
+delimiter;
+
+
+-- Zad 4; 
+delimiter /
+create procedure imflation(in sadPerson int, out evenSadder int)
+begin
+
+update book set price = price*1.1
+where id in (select book_id from book_reader join reader on book_reader.reader_id = reader_id
+where reader.id = sadPerson);
+
+set evenSadder = (select sum(price) from book
+where id in (select book_id from book_reader join reader on book_reader.reader_id = reader_id
+where reader.id = sadPerson)group by id)*1.05;
+
+select evenSadder;
+end /
+delimiter;
+
+
+ 
